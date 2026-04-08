@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco-Tracker M</title>
+<style>
+/* ---------------------- RESET ---------------------- */
+* { margin:0; padding:0; box-sizing:border-box; font-family:Poppins,sans-serif; }
+body { background:#eaf7ec; color:#111; transition:0.4s; }
+.dark { background:#1b1e1b; color:#f1f1f1; }
+
+/* ---------------------- HEADER ---------------------- */
+header { 
+  display:flex; justify-content:center; align-items:center;
+  padding:25px; font-size:30px; font-weight:bold;
+  background: linear-gradient(45deg,#32c163,#52e28b);
+  color:white; letter-spacing:1px;
+}
+#logo { font-size:35px; margin-right:10px; animation:bounce 1.2s infinite; }
+@keyframes bounce {0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+
+/* ---------------------- NAV ---------------------- */
+nav {
+  display:flex; justify-content:center; gap:22px; background:white;
+  padding:12px; position:sticky; top:0; z-index:100; box-shadow:0 4px 12px rgba(0,0,0,0.15);
+}
+nav a { text-decoration:none; color:#111; padding:10px 18px; border-radius:10px; font-weight:bold; transition:0.3s; }
+nav a:hover { background:#32c163; color:white; }
+
+/* ---------------------- PAGE ---------------------- */
+.container { max-width:1000px; margin:auto; padding:20px; animation:fade 0.5s ease-in-out; }
+@keyframes fade { from{opacity:0;} to{opacity:1;} }
+.card { background:white; padding:25px; border-radius:15px; margin-bottom:20px; box-shadow:0 4px 12px rgba(0,0,0,0.15); }
+
+/* ---------------------- INPUT/BUTTON ---------------------- */
+input, select { width:100%; padding:15px; margin-top:12px; border:2px solid #32c163; border-radius:12px; font-size:18px; }
+button { margin-top:15px; padding:14px 25px; font-size:18px; background:#32c163; border:none; color:white; border-radius:12px; cursor:pointer; transition:0.3s; }
+button:hover { opacity:0.85; }
+
+/* ---------------------- BOT ---------------------- */
+#bot { position:fixed; right:30px; bottom:40px; width:70px; height:70px; border-radius:50%; background:#32c163; color:white; font-size:35px; display:flex; justify-content:center; align-items:center; cursor:pointer; animation:float 3s infinite ease-in-out; box-shadow:0 4px 12px rgba(0,0,0,0.15);}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+
+/* ---------------------- DARK MODE BUTTON ---------------------- */
+#themeBtn { position:fixed; left:20px; bottom:20px; background:#32c163; color:white; padding:12px; border-radius:50%; cursor:pointer; font-size:22px; box-shadow:0 4px 12px rgba(0,0,0,0.15); }
+
+/* ---------------------- LOADING ---------------------- */
+#loading { display:none; margin-top:20px; text-align:center; font-size:22px; animation:pulse 1s infinite; }
+@keyframes pulse {0%,100%{opacity:0.4;}50%{opacity:1;}}
+
+/* ---------------------- TYPEWRITER ---------------------- */
+.typewriter { border-right:3px solid #32c163; white-space:pre-wrap; overflow:hidden; }
+</style>
+</head>
+<body>
+
+<header>
+  <div id="logo">♻️</div>  Eco-Tracker
+</header>
+
+<nav>
+  <a href="#" onclick="showPage('home')">Home</a>
+  <a href="#" onclick="showPage('assistant')">AI Assistant</a>
+  <a href="#" onclick="showPage('calculator')">CO₂ Calculator</a>
+  <a href="#" onclick="showPage('map')">Recycle Map</a>
+  <a href="#" onclick="showPage('settings')">Settings</a>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="home" class="container page">
+  <div class="card">
+    <h1>Welcome to  Eco-Tracker 🌱</h1>
+    <p>The ultimate offline eco-friendly assistant for your community. Track recycling, calculate impact, and learn smart eco-habits!</p>
+    <button onclick="showPage('assistant')">Start Recycling →</button>
+  </div>
+</div>
+
+<!-- AI ASSISTANT -->
+<div id="assistant" class="container page" style="display:none;">
+  <div class="card">
+    <h1>AI-Like Recycling Assistant 🤖</h1>
+    <input id="itemInput" placeholder="Type an item...">
+    <button onclick="getRecyclingInfo()">Search</button>
+    <div id="loading">🔄 Thinking...</div>
+    <div id="response" class="card" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- CO₂ CALCULATOR -->
+<div id="calculator" class="container page" style="display:none;">
+  <div class="card">
+    <h1>CO₂ Savings Calculator 🌍</h1>
+    <p>See how much CO₂ you save by recycling.</p>
+    <select id="material">
+      <option value="plastic">Plastic</option>
+      <option value="glass">Glass</option>
+      <option value="metal">Metal</option>
+      <option value="paper">Paper</option>
+    </select>
+    <input id="weight" type="number" placeholder="Weight in kg">
+    <button onclick="calcCO2()">Calculate</button>
+    <div id="co2result" class="card" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- RECYCLE MAP -->
+<div id="map" class="container page" style="display:none;">
+  <div class="card">
+    <h1>Nearby Recycling Centers 🗺️</h1>
+    <p>(Simulation)</p>
+    <ul>
+      <li>✔ GreenCity Recycling — 1.2 km</li>
+      <li>✔ EcoDrop Center — 2.4 km</li>
+      <li>✔ Metal & E-Waste Hub — 3.1 km</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="container page" style="display:none;">
+  <div class="card">
+    <h1>Settings ⚙️</h1>
+    <button onclick="toggleTheme()">Toggle Dark/Light Mode</button>
+    <button onclick="localStorage.clear(); alert('History cleared!')">Clear Search History</button>
+  </div>
+</div>
+
+<!-- FLOATING BOT -->
+<div id="bot" onclick="showPage('assistant')">🤖</div>
+<div id="themeBtn" onclick="toggleTheme()">🌓</div>
+
+<script>
+// ---------------------- PAGE SWITCH ----------------------
+function showPage(page){
+  document.querySelectorAll(".page").forEach(p => p.style.display="none");
+  document.getElementById(page).style.display="block";
+}
+
+// ---------------------- DARK MODE ----------------------
+function toggleTheme(){ document.body.classList.toggle("dark"); }
+
+// ---------------------- FAKE AI DATA ----------------------
+const data = {
+  "plastic bottle":"Rinse, remove cap, recycle in plastics bin.",
+  "battery":"Do NOT bin! Take to battery recycling center.",
+  "glass":"Rinse. Recycle glass separately.",
+  "paper":"Keep dry and clean. Recycle in paper bin.",
+  "cardboard":"Flatten, remove tape, keep dry."
+};
+
+// ---------------------- TYPEWRITER EFFECT ----------------------
+function typeWriter(target,text,speed=22){
+  let i=0; target.innerHTML=""; target.classList.add("typewriter");
+  function typing(){ if(i<text.length){ target.innerHTML+=text.charAt(i); i++; setTimeout(typing,speed); } else { target.classList.remove("typewriter"); } }
+  typing();
+}
+
+// ---------------------- AI SIMULATION ----------------------
+function getRecyclingInfo(){
+  const item=document.getElementById("itemInput").value.toLowerCase().trim();
+  const out=document.getElementById("response");
+  const load=document.getElementById("loading");
+  if(!item){ out.style.display="block"; out.innerHTML="❗ Please enter an item."; return; }
+  load.style.display="block"; out.style.display="none";
+  setTimeout(()=>{
+    load.style.display="none"; out.style.display="block";
+    const answer=data[item] || `I don't have info for "${item}", but general: clean, sort by type, check local rules.`;
+    typeWriter(out,answer);
+  },900);
+}
+
+// ---------------------- CO2 CALCULATOR ----------------------
+const co2={ plastic:1.2, glass:0.32, metal:9.1, paper:1.8 };
+function calcCO2(){
+  let material=document.getElementById("material").value;
+  let weight=parseFloat(document.getElementById("weight").value);
+  let res=document.getElementById("co2result");
+  if(!weight){ res.style.display="block"; res.innerHTML="❗ Enter weight."; return; }
+  let total=(weight*co2[material]).toFixed(2);
+  res.style.display="block";
+  res.innerHTML=`You saved <b>${total} kg</b> of CO₂ by recycling ${weight}kg of ${material}.`;
+}
+</script>
+</body>
+</html>
